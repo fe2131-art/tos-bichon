@@ -1,0 +1,160 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Official Bichon Community
+    # image (rustmailer/bichon
+    # on Docker Hub), version-
+    # pinned to the 2.4.8 tag
+    # for amd64 and arm64
+    # (verified from the
+    # Docker Hub and registry
+    # APIs), not latest. The
+    # image is bundled
+    # unmodified. Bichon
+    # Community is AGPL-3.0
+    # licensed, bundled
+    # dependencies under their
+    # own licences, and the
+    # Bichon name is a
+    # trademark of its owner
+    # (see the .lang, disclosed
+    # in all 26 languages).
+    # Pro and Enterprise are
+    # separate commercial
+    # images and are NOT
+    # bundled. It archives
+    # email from IMAP accounts
+    # with full-text search in
+    # one container on this one
+    # port, with embedded
+    # storage and no external
+    # database. The optional
+    # SMTP receiver is disabled
+    # by default and its port
+    # is not published.
+    image: rustmailer/bichon:2.4.8
+    container_name: __APP_ID__
+    restart: unless-stopped
+    # Official layout: /data
+    # (BICHON_ROOT_DIR) holds
+    # the mail archive, search
+    # indexes, account settings
+    # and the generated
+    # encryption password file,
+    # all inside the TOS app
+    # data folder. Privacy:
+    # archived mail and any
+    # IMAP credentials you
+    # configure are stored only
+    # there; the generated
+    # encryption password
+    # protects stored
+    # credentials only, not the
+    # mail archive itself, so
+    # anyone who can read the
+    # app data folder can read
+    # the archive; protect and
+    # back it up, and note the
+    # archive grows over time.
+    # Deleting the app data
+    # folder deletes the
+    # archive (disclosed in
+    # all 26 languages).
+    volumes:
+      - /Volume1/DockerAppData/__APP_ID__/data:/data
+    # Web interface only (15630
+    # inside the container) at
+    # http://<NAS>:18364/.
+    # Sign in immediately after
+    # install as admin with the
+    # upstream default password
+    # admin@bichon: the first
+    # sign-in grants no session
+    # and forces you to set a
+    # new administrator
+    # password (verified live);
+    # until you do, anyone on
+    # the LAN could claim that
+    # first sign-in. The HTTP is
+    # unencrypted, so use it
+    # only on a trusted LAN and
+    # never expose it to the
+    # internet (see the .lang,
+    # disclosed in all 26
+    # languages). Only this one
+    # host port is published.
+    ports:
+      - "18364:15630"
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - BICHON_ROOT_DIR=/data
+      - BICHON_ENCRYPT_PASSWORD_FILE=/data/encrypt-password.txt
+    # user: "0:0" is DELIBERATE
+    # and required for first
+    # start: the wrapper below
+    # must generate the random
+    # encryption password in
+    # /data (instead of the
+    # upstream built-in
+    # placeholder) and chown
+    # the data folder; it then
+    # drops privileges via
+    # setpriv and Bichon itself
+    # runs as the unprivileged
+    # uid 1000, never as root.
+    # This root-start reason
+    # is disclosed in the
+    # .lang in all 26
+    # languages and in the
+    # submission Remarks.
+    # Third-party API
+    # disclosure: by default
+    # no external service is
+    # contacted; Bichon
+    # connects to IMAP servers,
+    # OAuth providers or
+    # S3-compatible backup
+    # storage only when an
+    # admin configures them,
+    # under the admin's
+    # control, and mail
+    # credentials are then
+    # stored in the app data
+    # folder. This is disclosed
+    # in the .lang in all 26
+    # languages.
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /data
+        if [ ! -s /data/encrypt-password.txt ]; then
+          head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > /data/encrypt-password.txt
+          chmod 600 /data/encrypt-password.txt
+        fi
+        chown 1000:1000 /data /data/encrypt-password.txt
+        HOME=/home/ubuntu
+        export HOME
+        exec setpriv --reuid=1000 --regid=1000 --clear-groups /usr/bin/tini -- /opt/bichon/bichon-server
+    healthcheck:
+      # Upstream readiness probe
+      # (GET /api/status on port
+      # 15630; verified live:
+      # exit 0 running, exit 7
+      # wrong port). Proxy
+      # variables are removed so
+      # they cannot divert the
+      # probe.
+      test: ["CMD-SHELL", "unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; curl -fsS http://127.0.0.1:15630/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+x-app-meta:
+  web:
+    port: 18364
+    protocol: http
