@@ -1,9 +1,10 @@
 # bichon for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for bichon 2.4.8,
+A TOS 7 Docker application package for bichon 2.4.8-1,
 packaged unmodified from the official upstream Docker image.
 Official site: https://github.com/rustmailer/bichon
 Help / documentation: https://bichon.rustmailer.com/docs/quick-start
+Source repository: https://github.com/fe2131-art/tos-bichon
 Publisher: fe2131-art
 
 ## Package contents
@@ -18,7 +19,7 @@ licence text (`upstream-LICENSE.txt`).
 
 ## Privacy policy
 
-Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data, and no data is shared with third parties except as stated in the third-party API disclosure below. Data is retained until the user deletes it in the application or uninstalls with data deletion; users can access, correct and delete their data through the application and the NAS file manager, which is also the deletion channel. Security measures: keep the NAS and this application updated and use it on a trusted network as described above. Licence: packaged unmodified from the official upstream Docker image under the AGPL-3.0 licence; the full licence text is in the public source repository (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: by default no external service is contacted; Bichon connects to IMAP servers, OAuth providers or S3-compatible backup storage only when an admin configures them, under the admin's control, and mail credentials are then stored in the app data folder. Root-start exemption: the wrapper must start as root to generate the encryption password in the data folder and chown the data folder; it then drops privileges via setpriv and Bichon itself runs as the unprivileged uid 1000.
+Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data. Retention period: data is retained only until the user deletes it in the application or uninstalls with data deletion; nothing is retained by the packager. User rights: users can access, correct and delete all of their data at any time through the application and the NAS file manager. Deletion channel: delete the data in the application, remove the app data folder in the NAS file manager, or uninstall with data deletion. Third-party sharing: no data is shared with third parties except as stated in the third-party API disclosure below, and the data actually sent at runtime is limited to what that disclosure states. Security measures: keep the NAS and this application updated, protect the NAS account with a strong password, and use the application on a trusted network as described above. Privacy policy URL: https://github.com/fe2131-art/tos-bichon#privacy-policy Licence: packaged unmodified from the official upstream Docker image under the AGPL-3.0 licence; the full licence text and attribution are in the public source repository https://github.com/fe2131-art/tos-bichon (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: by default, opening the web interface checks for new releases via the GitHub API (api.github.com); no telemetry, crash reporting, external fonts, or CDN are used. Bichon also connects to IMAP servers, OAuth providers, S3-compatible backup storage, and autoconfig hosts (including Thunderbird's autoconfig.thunderbird.net) only when an admin configures accounts or backups; mail credentials are then stored in the app data folder.
 
 ## Licence
 
@@ -29,4 +30,4 @@ trademarks belong to their owners.
 
 ## Third-party API disclosure
 
-Third-party API disclosure: by default no external service is contacted; Bichon connects to IMAP servers, OAuth providers or S3-compatible backup storage only when an admin configures them, under the admin's control, and mail credentials are then stored in the app data folder.
+Third-party API disclosure: by default, opening the web interface checks for new releases via the GitHub API (api.github.com); no telemetry, crash reporting, external fonts, or CDN are used. Bichon also connects to IMAP servers, OAuth providers, S3-compatible backup storage, and autoconfig hosts (including Thunderbird's autoconfig.thunderbird.net) only when an admin configures accounts or backups; mail credentials are then stored in the app data folder.
