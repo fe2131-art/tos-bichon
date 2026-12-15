@@ -90,41 +90,15 @@ services:
       - TZ=${TZ:-Asia/Shanghai}
       - BICHON_ROOT_DIR=/data
       - BICHON_ENCRYPT_PASSWORD_FILE=/data/encrypt-password.txt
-    # user: "0:0" is DELIBERATE
-    # and required for first
-    # start: the wrapper below
-    # must generate the random
-    # encryption password in
-    # /data (instead of the
-    # upstream built-in
-    # placeholder) and chown
-    # the data folder; it then
-    # drops privileges via
-    # setpriv and Bichon itself
-    # runs as the unprivileged
-    # uid 1000, never as root.
-    # This root-start reason
-    # is disclosed in the
-    # .lang in all 26
-    # languages and in the
-    # submission Remarks.
-    # Third-party API
-    # disclosure: by default
-    # no external service is
-    # contacted; Bichon
-    # connects to IMAP servers,
-    # OAuth providers or
-    # S3-compatible backup
-    # storage only when an
-    # admin configures them,
-    # under the admin's
-    # control, and mail
-    # credentials are then
-    # stored in the app data
-    # folder. This is disclosed
-    # in the .lang in all 26
-    # languages.
-    user: "0:0"
+    # V1 remediation 2026-12-15 (campaign batch B4): runs as the
+    # unprivileged uid 1000, the uid Bichon itself already ran as
+    # after the old wrapper's privilege drop. The TOS installer
+    # chowns the app data folder to this UID, so the wrapper no
+    # longer needs root to generate the encryption password or
+    # to chown /data; the setpriv drop is removed and the server
+    # is execed directly. (The old root-start note in the .lang
+    # is superseded by this change; see the batch-4 record.)
+    user: "1000:1000"
     entrypoint:
       - /bin/sh
       - -c
@@ -135,10 +109,12 @@ services:
           head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > /data/encrypt-password.txt
           chmod 600 /data/encrypt-password.txt
         fi
-        chown 1000:1000 /data /data/encrypt-password.txt
+        # Runs as uid 1000 already (user: above); the old chown
+        # and setpriv drop are removed. The password file is
+        # created by this user, so it is already owned by 1000.
         HOME=/home/ubuntu
         export HOME
-        exec setpriv --reuid=1000 --regid=1000 --clear-groups /usr/bin/tini -- /opt/bichon/bichon-server
+        exec /usr/bin/tini -- /opt/bichon/bichon-server
     healthcheck:
       # Upstream readiness probe
       # (GET /api/status on port
